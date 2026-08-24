@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="./carousel.css">
+<link rel="stylesheet" href="../../assets/tech_icons/icons.css">
+</head>
+<!--
+  Copy this file to  _build.html  (same folder) and fill the SLIDES region.
+  Body attributes:
+    data-handle  handle without the @        (default: newton_codes)
+    data-photo   file:// path to outro photo  (default: brand photo)
+    data-outro   outro headline (HTML allowed; use &quot; for quotes)
+    data-no-outro  add this attr to skip the auto photo slide
+  Number your slides data-n="1..N". The outro becomes N+1 automatically.
+  Do NOT write <footer> — engine.js injects it (progress bar + page no).
+
+  SLIDE TYPES (drop a <main> ... </main> inside each .slide/.frame):
+
+  COVER      <section class="slide cover" data-n="1"><div class="frame"><main>
+               <div class="eyebrow">Eyebrow label</div>
+               <h1><span class="lead">Blue lead</span><br>rest of the title</h1>
+               <div class="sub"><span class="arrow">&rarr;</span> subtitle line</div>
+             </main></div></section>
+
+  STATEMENT  <div class="eyebrow">The idea</div>
+             <div class="big">A bold claim.<br>With one <em>blue</em> word.</div>
+             <div class="para">Supporting sentence with <strong>emphasis</strong>.</div>
+
+  FEATURE    <div class="feat-head"><span class="fnum">01</span><span class="fname">RestClient</span></div>
+             <div class="swap">
+               <div class="row del"><span class="lbl">DELETE</span><span class="txt"><s>old thing</s> to remove</span></div>
+               <div class="row use"><span class="lbl">USE</span><span class="txt"><b>new thing</b> instead</span></div>
+             </div>
+             <div class="code-window">
+               <div class="win-bar"><span class="dot g"></span><span class="dot"></span><span class="dot"></span><span class="win-file">File.java</span></div>
+               <pre class="code"><span class="a">@Annotation</span> <span class="k">keyword</span> <span class="s">"string"</span> <span class="c">// comment</span></pre>
+             </div>
+
+  LIST/RECAP <div class="eyebrow">The list</div>
+             <div class="recap-list">
+               <div class="rrow"><span class="rold">old</span><span class="rarrow">&rarr;</span><span class="rnew">new</span></div>
+             </div>
+
+  CTA        <div class="eyebrow">Your turn</div>
+             <div class="big">A closing <em>line</em>.</div>
+             <div class="q">A question to prompt comments?</div>
+
+  ICONS      Monochrome tech logos, recolour with .blue / .green / .muted / .white.
+             Inline:   <i class="ticon i-spring green"></i>
+             Row:      <div class="icon-row"><i class="ticon i-docker"></i><i class="ticon i-kubernetes"></i>...</div>
+             Grid:     <div class="icon-grid"><div class="icon-cell"><i class="ticon i-redis"></i><span class="lab">Redis</span></div>...</div>
+             Chip:     <div class="icon-chip"><i class="ticon i-postgresql"></i><span class="lab">Postgres</span></div>
+             Available: see assets/tech_icons/*.svg  (docker, kubernetes, apachekafka,
+             spring, springboot, redis, postgresql, rabbitmq, openjdk, python, go, git,
+             githubactions, grafana, prometheus, opentelemetry, anthropic, openai, ...)
+-->
+<body
+  data-handle="newton_codes"
+  data-photo="file:///home/champez/Downloads/subject-4-bw.jpg"
+  data-outro="Found this useful?">
+
+  <!-- ===================== SLIDES START ===================== -->
+
+  <!-- author's <section class="slide" data-n="N"> ... </section> blocks go here -->
+
+  <!-- ====================== SLIDES END ====================== -->
+
+  <script src="./engine.js"></script>
+</body>
+</html>

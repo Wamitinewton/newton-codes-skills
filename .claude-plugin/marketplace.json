@@ -1,0 +1,54 @@
+{
+  "name": "newton-codes",
+  "owner": {
+    "name": "@newton_codes",
+    "url": "https://github.com/wamitinewton"
+  },
+  "metadata": {
+    "description": "@newton_codes Claude skills — animated tech workflow GIFs, YouTube thumbnails, and branded content tools for Java/Spring Boot creators.",
+    "version": "1.0.0",
+    "repository": "https://github.com/wamitinewton/newton-codes-skills"
+  },
+  "plugins": [
+    {
+      "name": "newton-codes",
+      "source": "./",
+      "strict": false,
+      "description": "Branded content tools for @newton_codes — tech animations, YouTube thumbnails, LinkedIn posts, video scripts, PR descriptions, Spring scaffolding, and more.",
+      "skills": [
+        "./skills/tech-animation",
+        "./skills/youtube-thumbnail",
+        "./skills/code-to-content",
+        "./skills/concept-explainer",
+        "./skills/devops-scaffold",
+        "./skills/linkedin-post",
+        "./skills/carousel",
+        "./skills/pr-description",
+        "./skills/spring-scaffold",
+        "./skills/video-outline",
+        "./skills/video-script",
+        "./skills/doc-generator",
+        "./skills/resume-tailor",
+        "./skills/commit",
+        "./skills/explain-back",
+        "./skills/ship-check",
+        "./skills/red-team",
+        "./skills/learning-log",
+        "./skills/adr",
+        "./skills/interview-drill",
+        "./skills/system-design-review",
+        "./skills/weekly-review",
+        "./skills/build-in-public",
+        "./skills/skill-forge",
+        "./skills/ship-it",
+        "./skills/backlog",
+        "./skills/readme",
+        "./skills/article",
+        "./skills/staff-review",
+        "./skills/video-shorts",
+        "./skills/social-release",
+        "./skills/article-image-prompts"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<!--
+  TECH ANIMATION — Base Composition Template
+  ═══════════════════════════════════════════
+  Claude: when authoring a new composition —
+    1. Read brand.json → substitute every {{brand.*}} below
+    2. Set data-composition-id to your kebab-case topic slug
+    3. Fill in diagram content between the landmark comments
+    4. Assign unique data-track-index per concurrent clip (never reuse on overlapping clips)
+    5. Run: npx hyperframes lint <dir>  — must reach 0 errors before rendering
+
+  Brand substitutions:
+    {{brand.handle}}       → e.g. "@acme"
+    {{brand.signature}}    → e.g. "</> acme"
+    {{brand.colors.bg}}          → e.g. "#07090F"
+    {{brand.colors.surface1}}    → e.g. "#0F1119"
+    {{brand.colors.surface2}}    → e.g. "#1A1F2B"
+    {{brand.colors.border}}      → e.g. "#232A3A"
+    {{brand.colors.accent}}      → e.g. "#3B82F6"
+    {{brand.colors.accentLight}} → e.g. "#60A5FA"
+    {{brand.colors.textTitle}}   → e.g. "#FFFFFF"
+    {{brand.colors.textBody}}    → e.g. "#E6E6E6"
+    {{brand.colors.textMuted}}   → e.g. "#6B7A99"
+    {{brand.fonts.heading}}      → e.g. "Bricolage Grotesque"
+    {{brand.fonts.mono}}         → e.g. "JetBrains Mono"
+    {{brand.fonts._googleFontsUrl}} → full Google Fonts URL
+    {{topic.label}}        → e.g. "How Kafka Works" (section label text)
+    {{topic.headline}}     → e.g. "One topic,\nmany consumers." (h1, ≤6 words)
+    {{topic.compositionId}} → e.g. "how-kafka-works" (kebab-case, stable)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{topic.label}} — {{brand.handle}}</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="{{brand.fonts._googleFontsUrl}}" rel="stylesheet">
+
+  <!-- GSAP -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12/dist/MotionPathPlugin.min.js"></script>
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+
+    #composition {
+      width: 1280px; height: 720px;
+      overflow: hidden;
+      position: relative;
+      font-family: "{{brand.fonts.mono}}", monospace;
+      /* lit: soft accent glow top-right, subtle success-green bottom-left */
+      background:
+        radial-gradient(720px 520px at 78% 16%, color-mix(in srgb, {{brand.colors.accent}} 12%, transparent), transparent 60%),
+        radial-gradient(620px 520px at 10% 92%, rgba(109,179,63,0.06), transparent 60%),
+        {{brand.colors.bg}};
+    }
+
+    /* ── Section label ── */
+    .section-label {
+      position: absolute; top: 48px; left: 72px;
+      display: flex; align-items: center; gap: 12px;
+      font-family: "{{brand.fonts.mono}}", monospace;
+      font-size: 13px; font-weight: 500;
+      color: {{brand.colors.textMuted}};
+      text-transform: uppercase; letter-spacing: 0.16em;
+    }
+    .tick { width: 24px; height: 3px; background: {{brand.colors.accent}}; display: inline-block; flex-shrink: 0; }
+
+    /* ── Headline ── */
+    h1 {
+      position: absolute; top: 88px; left: 72px;
+      font-family: "{{brand.fonts.heading}}", sans-serif;
+      font-weight: 600; font-size: 48px;
+      letter-spacing: -0.02em; color: {{brand.colors.textTitle}}; line-height: 1.1;
+    }
+
+    /* ── Tech icons ──
+       Inline ONLY the icons this scene uses (keeps the composition self-contained):
+         bash SKILL_DIR/scripts/icon-css.sh rabbitmq server inbox app-window
+       Paste its output here — it defines .ic (base) + .ic-<slug> masks.
+       Recolour via background-color; light with filter: drop-shadow(...). */
+
+    /* ── Node (lit card) ── */
+    .node {
+      position: absolute;
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      width: 156px; padding: 22px 16px;
+      border-radius: 18px;
+      background-color: {{brand.colors.surface1}};
+      background-image: linear-gradient(160deg, rgba(255,255,255,0.05), transparent 60%);
+      border: 1px solid {{brand.colors.border}};
+      box-shadow: 0 14px 34px -14px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+    .node .ic   { width: 52px; height: 52px; background-color: {{brand.colors.textBody}}; filter: drop-shadow(0 0 10px rgba(230,230,230,0.22)); }
+    .node .name { font-family: "{{brand.fonts.mono}}", monospace; font-size: 15px; color: {{brand.colors.textBody}}; white-space: nowrap; font-weight: 500; }
+    .node .sub  { font-family: "{{brand.fonts.mono}}", monospace; font-size: 11px; color: {{brand.colors.textMuted}}; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    /* Node states — carry meaning through colour */
+    .node.hub {                                   /* focal element (bus / exchange / service) */
+      width: 186px; padding: 26px 18px; border-color: {{brand.colors.accent}};
+      box-shadow: 0 0 0 1px {{brand.colors.accent}}, 0 0 46px color-mix(in srgb, {{brand.colors.accent}} 38%, transparent), 0 16px 40px -12px #000;
+    }
+    .node.hub .ic { width: 64px; height: 64px; background-color: {{brand.colors.accentLight}}; filter: drop-shadow(0 0 16px color-mix(in srgb, {{brand.colors.accent}} 70%, transparent)); }
+    .node.ok  { border-color: #6DB33F; box-shadow: 0 0 0 1px rgba(109,179,63,0.6), 0 0 30px rgba(109,179,63,0.22), 0 14px 34px -14px #000; }
+    .node.ok  .ic { background-color: #8fd15f; filter: drop-shadow(0 0 10px rgba(109,179,63,0.5)); }
+    .node.off { opacity: 0.5; }
+    .node.off .ic { background-color: {{brand.colors.textMuted}}; filter: none; }
+
+    /* ── Flow labels ── */
+    .keychip {          /* routing key / payload chip on a connector */
+      position: absolute; font-family: "{{brand.fonts.mono}}", monospace; font-size: 13px;
+      color: {{brand.colors.accentLight}}; background: color-mix(in srgb, {{brand.colors.accent}} 14%, transparent);
+      border: 1px solid color-mix(in srgb, {{brand.colors.accent}} 50%, transparent);
+      padding: 6px 12px; border-radius: 8px; white-space: nowrap;
+    }
+    .callout {          /* explainer paired with an SVG curved arrow */
+      position: absolute; font-family: "{{brand.fonts.heading}}", sans-serif; font-weight: 500;
+      font-size: 20px; line-height: 1.25; color: {{brand.colors.textBody}}; max-width: 260px;
+    }
+    .callout b { color: {{brand.colors.accent}}; font-weight: 700; }
+    .legend {
+      position: absolute; left: 72px; bottom: 40px; display: flex; gap: 26px;
+      font-family: "{{brand.fonts.mono}}", monospace; font-size: 13px; color: {{brand.colors.textMuted}};
+    }
+    .legend b { color: {{brand.colors.textBody}}; }
+
+    /* ── Generic card ── */
+    .card {
+      position: absolute;
+      background: {{brand.colors.surface1}};
+      border: 1px solid {{brand.colors.border}};
+      border-radius: 10px;
+      padding: 20px 22px;
+    }
+    .card-title {
+      font-family: "{{brand.fonts.mono}}", monospace;
+      font-size: 16px; font-weight: 700; color: {{brand.colors.textTitle}};
+      margin-bottom: 4px;
+    }
+    .card-sub {
+      font-family: "{{brand.fonts.mono}}", monospace;
+      font-size: 11px; color: {{brand.colors.textMuted}};
+      text-transform: uppercase; letter-spacing: 0.12em;
+    }
+
+    /* ── Message / queue block ── */
+    .msg-block {
+      width: 28px; height: 20px;
+      background: {{brand.colors.surface2}};
+      border: 1px solid {{brand.colors.border}};
+      border-radius: 3px; flex-shrink: 0;
+    }
+    .msg-block.lit {
+      background: {{brand.colors.accent}};
+      border-color: {{brand.colors.accent}};
+      box-shadow: 0 0 8px color-mix(in srgb, {{brand.colors.accent}} 50%, transparent);
+    }
+
+    /* ── Badge / side label ── */
+    .badge {
+      position: absolute;
+      font-family: "{{brand.fonts.mono}}", monospace;
+      font-size: 11px; color: {{brand.colors.accentLight}};
+      text-transform: uppercase; letter-spacing: 0.1em;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .badge-dash { width: 16px; height: 2px; background: {{brand.colors.accent}}; display: inline-block; flex-shrink: 0; }
+
+    /* ── Counter value ── */
+    .counter-val {
+      font-family: "{{brand.fonts.mono}}", monospace;
+      font-size: 30px; font-weight: 700; color: {{brand.colors.accent}}; line-height: 1;
+    }
+
+    /* ── Signature (always bottom-right) ── */
+    .sig {
+      position: absolute; right: 48px; bottom: 36px;
+      font-family: "{{brand.fonts.mono}}", monospace;
+      font-size: 19px; font-weight: 600; color: {{brand.colors.textBody}};
+    }
+    .sig b { color: {{brand.colors.accent}}; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     ROOT — all four data attributes are required
+     ══════════════════════════════════════════════════════════════════ -->
+<div id="composition"
+     data-composition-id="{{topic.compositionId}}"
+     data-width="1280"
+     data-height="720"
+     data-start="0">
+
+  <!-- ── Always-present UI (tracks 0-2) ── -->
+
+  <!-- Track 0: section label -->
+  <div class="section-label clip" data-start="0" data-duration="5.5" data-track-index="0">
+    <span class="tick"></span>{{topic.label}}
+  </div>
+
+  <!-- Track 1: headline -->
+  <h1 class="clip" data-start="0.15" data-duration="5.35" data-track-index="1">
+    {{topic.headline}}
+  </h1>
+
+  <!-- Track 2: signature -->
+  <div class="sig clip" data-start="0" data-duration="5.5" data-track-index="2">
+    <b>&lt;/&gt;</b>&nbsp;{{brand.signature}}
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       DIAGRAM CONTENT — add nodes, cards, badges here
+       Start track indices at 3 and increment for each concurrent clip
+       ══════════════════════════════════════════════════════════════ -->
+
+  <!-- Example nodes (icon + name + optional sub). Give the focal one `hub`,
+       a matched/success node `ok`, a dropped node `off`.
+  <div class="node clip" data-start="0.8" data-duration="4.7" data-track-index="3" style="left:96px;top:322px">
+    <span class="ic ic-app-window"></span><span class="name">Publisher</span><span class="sub">app</span>
+  </div>
+  <div class="node hub clip" data-start="0.9" data-duration="4.6" data-track-index="4" style="left:452px;top:300px">
+    <span class="ic ic-rabbitmq"></span><span class="name">orders</span><span class="sub">exchange</span>
+  </div>
+  <div class="keychip clip" data-start="1.9" data-duration="3.6" data-track-index="5" style="left:280px;top:344px">order.eu.created</div>
+  -->
+
+
+  <!-- ══════════════════════════════════════════════════════════════
+       SVG LAYER — connectors + motion paths + packets
+       No clip attributes needed on the <svg> itself
+       ══════════════════════════════════════════════════════════════ -->
+  <svg style="position:absolute;top:0;left:0;width:1280px;height:720px;pointer-events:none;overflow:visible">
+    <defs>
+      <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0,8 3,0 6" fill="{{brand.colors.accent}}"/>
+      </marker>
+      <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+        <feGaussianBlur stdDeviation="2.5" result="blur"/>
+        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+
+    <!--
+      Dotted wire (the "how it works" flow — see animation-patterns.md §Rich-scene):
+      <path id="wire-1" d="M x1,y1 C cx,cy cx,cy x2,y2"
+            stroke="{{brand.colors.border}}" stroke-width="2.5" stroke-dasharray="2 9" fill="none"/>
+      Matched wire uses a green tint (#2f5a22); dropped wire stays muted, no dots.
+
+      Travelling dot (glows down the wire; call sendDot() at offsets, never repeat:-1):
+      <circle id="dot-1" r="6" fill="{{brand.colors.accent}}" opacity="0" filter="url(#glow)"/>
+
+      Curved callout arrow (pairs with a .callout label):
+      <path id="callout-1" d="M x1,y1 C cx,cy cx,cy x2,y2"
+            stroke="{{brand.colors.accent}}" stroke-width="2.5" fill="none"
+            marker-end="url(#arrow)" stroke-dasharray="150" stroke-dashoffset="150"/>
+
+      Solid connector + packet (classic bus flow):
+      <path id="conn-a-b" d="..." stroke="{{brand.colors.accent}}" stroke-width="2" fill="none"
+            marker-end="url(#arrow)" filter="url(#glow)"
+            stroke-dasharray="<len>" stroke-dashoffset="<len>"/>
+      <rect id="pkt-1" width="16" height="16" rx="3" fill="{{brand.colors.accent}}" opacity="0" filter="url(#glow)"/>
+    -->
+  </svg>
+
+</div><!-- /composition -->
+
+<script>
+  gsap.registerPlugin(MotionPathPlugin);
+
+  const tl = gsap.timeline({ paused: true });
+  window.__timelines = window.__timelines || {};
+  window.__timelines["{{topic.compositionId}}"] = tl;
+
+  /* ── Beat timestamps (adjust to your content) ── */
+  const B1  = 0;    // section label + headline + signature
+  const B2  = 0.7;  // first nodes enter
+  const B3  = 1.2;  // secondary elements enter
+  const B4  = 1.8;  // connectors draw
+  const B5  = 2.5;  // packets flow
+  const B6  = 3.5;  // active highlights / counters
+  const END = 5.5;  // composition loops back here
+
+  /* ── Beat 1: header elements ── */
+  tl.from(".section-label", { opacity: 0, x: -16, duration: 0.4, ease: "power2.out" }, B1);
+  tl.from("h1",              { opacity: 0, y: 18,  duration: 0.5, ease: "power2.out" }, B1 + 0.15);
+  tl.from(".sig",            { opacity: 0,          duration: 0.3, ease: "power2.out" }, B1 + 0.1);
+
+  /* ── Helper: pulse a glowing dot along a wire (call at offsets for a stream) ── */
+  function sendDot(id, path, t, colour) {
+    tl.set(id, { opacity: 1, fill: colour || "{{brand.colors.accent}}" }, t);
+    tl.to(id, { motionPath: { path: path, align: path, alignOrigin: [0.5, 0.5] }, duration: 0.9, ease: "power1.inOut" }, t);
+    tl.set(id, { opacity: 0 }, t + 0.9);
+  }
+
+  /* ── Add your diagram animations below ──
+     nodes:    tl.from(".node", { opacity:0, y:24, scale:0.9, stagger:0.12, duration:0.5, ease:"power2.out" }, B2);
+     wire:     tl.to("#wire-1", { strokeDashoffset:0, duration:0.6 }, B4);   // only if dashed-draw variant
+     flow:     sendDot("#dot-1", "#wire-1", B5); sendDot("#dot-1", "#wire-1", B5 + 0.5);
+     light up: tl.to("#queue-eu", { borderColor:"#6DB33F", boxShadow:"0 0 0 1px rgba(109,179,63,.6),0 0 30px rgba(109,179,63,.22)", duration:0.3 }, B6);
+     callout:  tl.from(".callout", { opacity:0, y:10, duration:0.4 }, B6); tl.to("#callout-1", { strokeDashoffset:0, duration:0.5 }, B6 + 0.1);
+  */
+
+</script>
+</body>
+</html>

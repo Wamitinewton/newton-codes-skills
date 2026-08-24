@@ -1,0 +1,129 @@
+# =============================================================================
+# resume.master.yaml — your single source of truth.
+#
+# This is the SUPERSET of everything true about you: more bullets than fit on
+# one page, every achievement in X-Y-Z form with a real metric. The skill
+# SELECTS, REORDERS, and RE-EMPHASIZES from this file per job description.
+# It never invents anything not written here.
+#
+# RULES:
+#   - Every `impact` bullet should follow: "did X, measured by Y, by doing Z".
+#   - `TODO_METRIC` = you must replace with a real (or defensibly estimated)
+#     number before this bullet is used. The skill will warn on any TODO_METRIC
+#     it is forced to use and will NOT fabricate one.
+#   - `TODO_*` fields (name, employer, dates, etc.) are placeholders — this
+#     shipped copy is a blank template, not a real resume. Fill in only what
+#     is actually true about you; the skill never invents anything not written
+#     here.
+#   - `weight` (1-5) hints default prominence; the JD can override it.
+#   - Add freely over time. A rich master = better-tailored resumes.
+#
+# Resolution order used by the skill: ./resume.master.yaml then
+# ~/.config/resume-tailor/resume.master.yaml.
+# =============================================================================
+
+contact:
+  name: "Newton Wamiti"
+  phone: "TODO_PHONE"
+  email: "TODO_EMAIL"
+  linkedin: "linkedin.com/in/TODO"
+  linkedin_url: "linkedin.com/in/TODO"
+  github: "github.com/wamitinewton"
+  github_url: "github.com/wamitinewton"
+  location: "TODO_CITY, TODO_COUNTRY"
+  # Optional, surface only when a JD is remote/relocation-friendly:
+  open_to: "Remote · Relocation"
+
+# Positioning lines. Pick/rewrite per JD. Keep the framing honest — no
+# inflated year count; base it on your real elapsed experience.
+positioning:
+  - id: pos_backend_core
+    weight: 5
+    text: >-
+      Backend engineer shipping production Java and Spring Boot systems, focused on
+      REST API design, authentication, and secure, well-tested backend services.
+  - id: pos_backend_ai
+    weight: 3
+    text: >-
+      Backend engineer building production Spring Boot systems, extending into Spring
+      AI. Strong on REST API design, security, and data-access performance.
+  # Distributed-systems framing — only select when bullets below back it with scale.
+  - id: pos_scale
+    weight: 2
+    text: >-
+      Backend engineer focused on REST API design, authentication, and performance on the
+      JVM, with production Spring Boot systems serving TODO_METRIC users.
+
+skills:
+  # Order within each group is JD-tuned; put JD-matched keywords first.
+  languages: [Java, Kotlin, SQL]
+  frameworks: [Spring Boot, Spring Data JPA, Spring Security, Spring AI, JUnit, Mockito, Testcontainers]
+  databases: [PostgreSQL, MySQL, Redis]
+  devops: [Docker, GitHub Actions, "CI/CD"]
+  practices: ["REST API design", Microservices, "Swagger/OpenAPI", Git, Postman]
+  # Candidates to ADD once true (FAANG JDs grep for these) — uncomment when real:
+  # messaging: [Kafka, RabbitMQ]
+  # observability: [Micrometer, OpenTelemetry, Prometheus, Grafana]
+  # cloud: [AWS, GCP, Azure]
+  # orchestration: [Kubernetes]
+
+experience:
+  - id: TODO_employer_1_id
+    role: "TODO_ROLE"
+    org: "TODO_EMPLOYER"
+    location: "TODO_CITY, TODO_COUNTRY"
+    start: "TODO_MONTH YYYY"
+    end: "Present"
+    tech: [Java, Spring Boot]
+    bullets:
+      - id: TODO_bullet_1
+        weight: 5
+        tags: [spring, backend]
+        impact: >-
+          TODO — did X, measured by Y, by doing Z. One real, specific, defensible
+          achievement beats a vague responsibility statement.
+      - id: TODO_bullet_2
+        weight: 3
+        tags: [backend]
+        impact: >-
+          TODO — a second achievement in the same X-Y-Z shape.
+
+# Personal / open-source work. THIS SECTION IS YOUR BIGGEST LEVER for FAANG with a
+# non-CS degree — populate at least one flagship project with a link and metrics.
+projects:
+  - id: proj_placeholder
+    name: "TODO_PROJECT_NAME"
+    tech: [Java, Spring Boot]
+    link: "github.com/wamitinewton/TODO"
+    weight: 5
+    tags: [spring, backend]
+    bullets:
+      - id: proj_1
+        weight: 5
+        tags: [spring, backend]
+        impact: >-
+          TODO — what it does, at what scale (req/day, data volume, users), and the
+          result. One flagship project with real numbers beats another job bullet.
+
+education:
+  - id: TODO_school_id
+    institution: "TODO_INSTITUTION"
+    degree: "TODO_DEGREE"
+    location: "TODO_CITY, TODO_COUNTRY"
+    start: "TODO_MONTH YYYY"
+    end: "TODO_MONTH YYYY"
+
+leadership:
+  - id: TODO_leadership_id
+    role: "TODO_ROLE"
+    org: "TODO_ORG"
+    location: "TODO_CITY, TODO_COUNTRY"
+    start: "TODO_MONTH YYYY"
+    end: "Present"
+    weight: 3
+    bullets:
+      - id: TODO_leadership_bullet
+        weight: 3
+        tags: [community, leadership]
+        impact: >-
+          TODO — did X, measured by Y, by doing Z.

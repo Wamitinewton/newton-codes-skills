@@ -1,0 +1,7 @@
+node_modules/
+*.mp4
+*.gif
+renders/
+
+# resume-tailor: locally-dropped LaTeX engine (installed on first render)
+skills/*/scripts/tectonic

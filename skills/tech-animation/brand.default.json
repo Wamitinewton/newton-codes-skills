@@ -1,0 +1,31 @@
+{
+  "_comment": "Copy this file to brand.json and fill in your values. Or run: bash scripts/init.sh",
+  "handle": "@your_handle",
+  "signature": "</> your_handle",
+  "colors": {
+    "bg":          "#07090F",
+    "surface1":    "#0F1119",
+    "surface2":    "#1A1F2B",
+    "border":      "#232A3A",
+    "accent":      "#3B82F6",
+    "accentLight": "#60A5FA",
+    "textTitle":   "#FFFFFF",
+    "textBody":    "#E6E6E6",
+    "textMuted":   "#6B7A99"
+  },
+  "fonts": {
+    "heading":        "Bricolage Grotesque",
+    "headingWeights": "500;600;700",
+    "mono":           "JetBrains Mono",
+    "monoWeights":    "400;500;700",
+    "_googleFontsUrl": "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+  },
+  "thumbnail": {
+    "author":       "YOUR NAME",
+    "photo":        "~/photos/headshot.jpg",
+    "_comment":     "author = name shown bottom-left. photo = default headshot path (absolute or ~-relative)."
+  },
+  "output": {
+    "dir": "~/tech-animations"
+  }
+}

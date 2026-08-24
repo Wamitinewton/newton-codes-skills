@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<!--
+  PRESENTER DECK — reusable step-through deck for a tech-animation
+  ═══════════════════════════════════════════════════════════════
+  A self-contained slide deck you click through live. Each slide exposes a
+  list of STEP LABELS + an apply(sub) function; the engine walks the steps
+  within a slide, then rolls into the next slide. Two slide recipes ship
+  below — reuse or delete:
+
+    • SLIDE 1 — embedded GSAP composition, played one beat per click
+    • SLIDE 2 — progressive reveal (code / bullets), one block per click
+
+  To author (see references/presenter-deck.md for the full contract):
+    1. Substitute every {{brand.*}} / {{topic.*}} placeholder
+    2. Slide 1: paste your composition's BODY markup into #composition, and
+       paste its <style> rules into the "#composition scoped CSS" block
+       WITH EVERY SELECTOR PREFIXED BY "#composition " (so nothing leaks to
+       other slides). Fill STOPS[] with the timeline times to stop at.
+    3. Slide 2: put each reveal chunk in a <span class="blk pending">.
+    4. Edit the SLIDES[] array: one entry per slide (labels + apply fn).
+    5. Keep it next to the .gif/.mp4 it references (relative src).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{topic.label}} — {{brand.handle}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="{{brand.fonts._googleFontsUrl}}" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12/dist/MotionPathPlugin.min.js"></script>
+<style>
+  :root{
+    --bg:{{brand.colors.bg}}; --surface1:{{brand.colors.surface1}}; --surface2:{{brand.colors.surface2}};
+    --border:{{brand.colors.border}}; --accent:{{brand.colors.accent}}; --accentLight:{{brand.colors.accentLight}};
+    --title:{{brand.colors.textTitle}}; --body:{{brand.colors.textBody}}; --muted:{{brand.colors.textMuted}};
+    --heading:"{{brand.fonts.heading}}",sans-serif; --mono:"{{brand.fonts.mono}}",monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;background:#0a0a12;overflow:hidden;font-family:var(--mono)}
+
+  #stage{position:fixed;inset:0;display:grid;place-items:center}
+  .deck{width:1280px;height:720px;position:relative;background:var(--bg);border:1px solid var(--border);
+    border-radius:16px;overflow:hidden;transform-origin:center center;box-shadow:0 40px 120px -40px rgba(0,0,0,.8)}
+
+  .slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .4s ease;
+    padding:50px 72px 82px;display:flex;flex-direction:column}
+  .slide.active{opacity:1;visibility:visible}
+  .slide.cover{padding:0}
+
+  /* generic slide header (non-cover slides) */
+  .label{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:500;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--muted)}
+  .tick{width:24px;height:3px;background:var(--accent);display:inline-block}
+  .slide > h1{font-family:var(--heading);font-weight:600;font-size:46px;letter-spacing:-.02em;
+    color:var(--title);line-height:1.08;margin:14px 0 0}
+  .slide > h1 .hl{color:var(--accent)}
+
+  /* reveal slide: code panel + side rail */
+  .code-wrap{margin-top:22px;flex:1;min-height:0;display:flex;gap:26px;align-items:stretch}
+  pre{flex:1;background:var(--surface1);border:1px solid var(--border);border-radius:12px;padding:22px 28px;
+    font-family:var(--mono);font-size:14.5px;line-height:1.5;color:var(--body);overflow:hidden}
+  .cmt{color:var(--muted)} .ann{color:var(--accent)} .kw{color:#a48cff} .str{color:var(--accentLight)} .typ{color:#7fd7c4}
+  .row-fix{display:block;background:color-mix(in srgb,var(--accent) 12%,transparent);
+    border-left:3px solid var(--accent);margin:2px -28px;padding:2px 25px}
+  .row-x{display:block;color:var(--accent);font-weight:500;margin:4px 0}
+  .aside{width:290px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+  .aside .step{background:var(--surface1);border:1px solid var(--border);border-radius:10px;padding:16px 18px;
+    transition:opacity .3s ease,border-color .3s ease,box-shadow .3s ease}
+  .aside .step.dim{opacity:.5}
+  .aside .step.hidden{opacity:0}
+  .aside .step .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .aside .step .v{font-family:var(--heading);font-size:19px;font-weight:600;color:var(--title);margin-top:4px}
+  .aside .step.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 30px color-mix(in srgb,var(--accent) 25%,transparent)}
+  .aside .step.on .v{color:var(--accentLight)}
+  .takeaway{font-size:14.5px;color:var(--body);line-height:1.5;transition:opacity .3s ease}
+  .takeaway.hidden{opacity:0}
+  .takeaway b{color:var(--accent)}
+
+  /* progressive reveal blocks */
+  .blk{transition:opacity .4s ease}
+  .blk.pending{opacity:0}
+
+  /* chrome */
+  .sig{position:absolute;right:56px;bottom:34px;font-size:18px;font-weight:600;color:var(--body);z-index:4}
+  .sig b{color:var(--accent)}
+  .counter{position:absolute;left:56px;bottom:34px;font-size:13px;color:var(--muted);letter-spacing:.1em;z-index:4}
+  .dots{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:5}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--border);cursor:pointer;transition:background .2s}
+  .dot.on{background:var(--accent)}
+  .hint{position:fixed;top:18px;right:22px;font-size:11px;color:#3a3a54;letter-spacing:.08em;z-index:5}
+  .steps{position:absolute;left:56px;bottom:70px;display:flex;align-items:center;gap:10px;z-index:4}
+  .sp{width:9px;height:9px;border-radius:50%;background:var(--border);cursor:pointer;transition:.2s}
+  .sp.on{background:var(--accent);box-shadow:0 0 10px color-mix(in srgb,var(--accent) 55%,transparent)}
+  .steplabel{margin-left:6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+  /* ══ #composition scoped CSS ══════════════════════════════════════════
+     PASTE your composition's <style> rules here, PREFIXING EVERY SELECTOR
+     WITH "#composition " so they cannot touch the other slides. The sizing
+     rule below fills the cover slide. ── */
+  #composition{width:1280px;height:720px;background:var(--bg);overflow:hidden;position:relative;
+    font-family:"{{brand.fonts.mono}}",monospace}
+  /* #composition .section-label{...}  #composition h1{...}  #composition .node{...}  … */
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="deck" id="deck">
+
+    <!-- ════ SLIDE 1 — embedded composition, click-stepped ════ -->
+    <section class="slide cover active" id="slide1">
+      <div id="composition" data-composition-id="{{topic.compositionId}}" data-width="1280" data-height="720" data-start="0">
+        <!-- ▓▓ PASTE COMPOSITION BODY MARKUP HERE (clips + SVG layer) ▓▓ -->
+      </div>
+      <div class="steps" id="steps1">
+        <span class="sp" data-i="0"></span><span class="sp" data-i="1"></span><span class="sp" data-i="2"></span>
+        <span class="steplabel"></span>
+      </div>
+      <div class="counter">01 / 02</div>
+    </section>
+
+    <!-- ════ SLIDE 2 — progressive reveal (code example) ════ -->
+    <section class="slide" id="slide2">
+      <div class="label"><span class="tick"></span>{{deck.slide2.label}}</div>
+      <h1>{{deck.slide2.headline}} <span class="hl">{{deck.slide2.accent}}</span></h1>
+      <div class="code-wrap">
+        <pre><span class="ann">@Configuration</span>
+<span class="kw">public class</span> <span class="typ">Example</span> {
+<span class="blk pending" data-b="0">
+  <span class="cmt">// block revealed on step 1</span></span>
+<span class="blk pending" data-b="1">
+  <span class="cmt">// block revealed on step 2</span></span>
+<span class="blk pending" data-b="2">
+<span class="row-fix">  <span class="cmt">// the fix, revealed on step 3</span></span></span>
+}</pre>
+        <div class="aside">
+          <div class="step hidden" id="chip-0"><div class="k">step 1</div><div class="v">First</div></div>
+          <div class="step hidden" id="chip-1"><div class="k">step 2</div><div class="v">Second</div></div>
+          <div class="step hidden" id="chip-2"><div class="k">the point</div><div class="v">Third</div></div>
+          <div class="takeaway hidden" id="takeaway">The one-line takeaway, shown on the final step.</div>
+        </div>
+      </div>
+      <div class="steps" id="steps2">
+        <span class="sp" data-i="0"></span><span class="sp" data-i="1"></span><span class="sp" data-i="2"></span>
+        <span class="steplabel"></span>
+      </div>
+      <div class="counter">02 / 02</div>
+      <div class="sig"><b>&lt;/&gt;</b>&nbsp;{{brand.signature_plain}}</div>
+    </section>
+
+  </div>
+</div>
+
+<div class="dots" id="dots"></div>
+<div class="hint">← → to step through · F for fullscreen</div>
+
+<!-- ── Composition timeline: paste your composition <script> here, but
+     SCOPE every class selector with the C prefix (C+".node" etc.) so it
+     only matches inside #composition. Keep it paused. ── -->
+<script>
+  gsap.registerPlugin(MotionPathPlugin);
+  const tl = gsap.timeline({ paused: true });
+  window.__timelines = { "{{topic.compositionId}}": tl };
+  const C = "#composition ";
+  /* ▓▓ PASTE tl.from(...) / tl.to(...) BEAT CALLS HERE, using C+".selector" ▓▓ */
+</script>
+
+<!-- ══ Reusable step-deck engine — generic; edit SLIDES[], not this ══ -->
+<script>
+  const deck=document.getElementById('deck');
+  const dotsWrap=document.getElementById('dots');
+  let seekTween=null;
+  function seek(t){ if(seekTween) seekTween.kill(); seekTween=tl.tweenTo(t); }
+
+  // ── recipe A: click-stepped composition. Fill STOPS with timeline times. ──
+  const STOPS=[2.55, 3.40, 4.90];
+  function applyAnim(sub){ seek(STOPS[sub]); }
+
+  // ── recipe B: progressive reveal. Reveal blocks up to `sub`; light chips. ──
+  const blocks=[...document.querySelectorAll('#slide2 .blk')];
+  const chips=[document.getElementById('chip-0'),document.getElementById('chip-1'),document.getElementById('chip-2')];
+  const takeaway=document.getElementById('takeaway');
+  function applyReveal(sub){
+    blocks.forEach((b,k)=>b.classList.toggle('pending', k>sub));
+    chips.forEach((c,k)=>{ c.className='step '+(k>sub?'hidden':(k===sub?'on':'dim')); });
+    takeaway.classList.toggle('hidden', sub<chips.length-1);
+  }
+
+  // ── the deck definition (THIS is the reusable bit — one entry per slide) ──
+  const SLIDES=[
+    { el:document.getElementById('slide1'), stepsEl:document.getElementById('steps1'),
+      labels:["step one","step two","step three"], apply:applyAnim },
+    { el:document.getElementById('slide2'), stepsEl:document.getElementById('steps2'),
+      labels:["reveal one","reveal two","reveal three"], apply:applyReveal },
+  ];
+  let si=0, sub=0;
+
+  SLIDES.forEach((_,n)=>{
+    const d=document.createElement('div');
+    d.className='dot'+(n===0?' on':'');
+    d.onclick=e=>{e.stopPropagation(); si=n; sub=0; render();};
+    dotsWrap.appendChild(d);
+  });
+  const dots=[...dotsWrap.children];
+
+  document.querySelectorAll('.steps .sp').forEach(p=>{
+    p.onclick=e=>{e.stopPropagation(); sub=+p.dataset.i; render();};
+  });
+
+  function render(){
+    SLIDES.forEach((s,i)=>s.el.classList.toggle('active', i===si));
+    dots.forEach((d,i)=>d.classList.toggle('on', i===si));
+    const sl=SLIDES[si];
+    [...sl.stepsEl.querySelectorAll('.sp')].forEach((p,k)=>p.classList.toggle('on', k===sub));
+    sl.stepsEl.querySelector('.steplabel').textContent=sl.labels[sub];
+    sl.apply(sub);
+  }
+  function next(){ if(sub<SLIDES[si].labels.length-1) sub++; else if(si<SLIDES.length-1){si++;sub=0;} else return; render(); }
+  function prev(){ if(sub>0) sub--; else if(si>0){si--;sub=SLIDES[si].labels.length-1;} else return; render(); }
+
+  function fit(){ deck.style.transform='scale('+Math.min(innerWidth/1280,innerHeight/720)*0.94+')'; }
+  addEventListener('resize',fit); fit();
+  addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){ next(); e.preventDefault(); }
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){ prev(); }
+    else if(e.key==='f'||e.key==='F'){ document.documentElement.requestFullscreen?.(); }
+    else if(e.key==='Escape'&&document.fullscreenElement){ document.exitFullscreen(); }
+  });
+  addEventListener('click',e=>{ e.clientX<innerWidth/2 ? prev() : next(); });
+  render();
+</script>
+</body>
+</html>

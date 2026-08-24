@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<!--
+  TECH ANIMATION — Blueprint Walkthrough Template
+  ═══════════════════════════════════════════════
+  The long-form archetype: a light-page architecture diagram that builds one
+  element at a time, 12–20s, ending held (it does NOT loop).
+
+  Read references/blueprint-walkthrough.md before filling this in.
+
+  Claude: when authoring —
+    1. Read brand.json → substitute every {{brand.*}} below.
+       This archetype needs LIGHT tokens. If the global brand is dark, write a
+       scoped light brand.json into the project dir first (see the reference).
+    2. Set data-composition-id + the __timelines key to your kebab-case slug.
+    3. Replace the two demo phase bands with your own stages.
+    4. Every clip needs a unique data-track-index. You will pass 30. Keep the
+       "Track N" comments — they are the only way to keep them straight.
+    5. Run: npx hyperframes lint <dir>  — 0 errors before rendering.
+
+  Substitutions:
+    {{brand.handle}} {{brand.signature}}
+    {{brand.colors.bg|surface1|surface2|border|accent|textTitle|textBody|textMuted}}
+    {{brand.fonts.heading}} {{brand.fonts.mono}} {{brand.fonts._googleFontsUrl}}
+    {{topic.compositionId}}  → "how-rag-works"
+    {{topic.label}}          → "How RAG Works"        (section label)
+    {{topic.headline}}       → "Index once. Retrieve every time."  (≤ 6 words)
+    {{topic.phaseAName}}     → "Document Ingestion · ETL"
+    {{topic.phaseAWord}}     → "Offline"
+    {{topic.phaseBName}}     → "Retrieval Augmented Generation · RAG"
+    {{topic.phaseBWord}}     → "Runtime"
+    {{topic.utilityName}}    → "Spring AI utilities"  (legend row 3)
+    {{topic.duration}}       → total seconds, e.g. 16.5
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{topic.label}} — {{brand.handle}}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="{{brand.fonts._googleFontsUrl}}" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12/dist/gsap.min.js"></script>
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+
+    /* Flat light page — no radial glows, no gradients. That is the lit-flow archetype. */
+    #composition {
+      width: 1280px; height: 720px;
+      background: {{brand.colors.bg}};
+      overflow: hidden;
+      position: relative;
+      font-family: "{{brand.fonts.mono}}", monospace;
+    }
+
+    /* ── Header — compressed to a 90px band so the diagram gets y 100–672 ── */
+    .section-label {
+      position: absolute; top: 26px; left: 72px;
+      display: flex; align-items: center; gap: 12px;
+      font-family: "{{brand.fonts.mono}}", monospace;
+      font-size: 12px; font-weight: 500;
+      color: {{brand.colors.textMuted}}; text-transform: uppercase; letter-spacing: 0.16em;
+    }
+    .tick { width: 22px; height: 3px; background: {{brand.colors.accent}}; display: inline-block; flex-shrink: 0; }
+
+    /* 30px, NOT the 48px of the lit-flow archetype — 48 collides with the legend. */
+    h1 {
+      position: absolute; top: 46px; left: 72px;
+      font-family: "{{brand.fonts.heading}}", sans-serif;
+      font-weight: 600; font-size: 30px;
+      letter-spacing: -0.02em; color: {{brand.colors.textTitle}}; line-height: 1.1;
+    }
+
+    .sig {
+      position: absolute; right: 44px; bottom: 12px;
+      font-family: "{{brand.fonts.mono}}", monospace;
+      font-size: 17px; font-weight: 600; color: {{brand.colors.textBody}};
+    }
+    .sig b { color: {{brand.colors.accent}}; }
+
+    /* ── Legend ── */
+    .legend {
+      position: absolute; left: 1030px; top: 24px; width: 206px; height: 80px;
+      border: 1.4px solid {{brand.colors.border}}; border-radius: 8px;
+      background: {{brand.colors.surface1}};
+      padding: 9px 12px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .legend-row {
+      display: flex; align-items: center; gap: 9px;
+      font-size: 10px; color: {{brand.colors.textBody}}; letter-spacing: 0.04em;
+    }
+    /* Modifier names MUST NOT collide with .data / .util below — both are position:absolute
+       and would tear the swatch out of its row. */
+    .legend-swatch { width: 22px; height: 13px; border-radius: 2px; flex-shrink: 0; }
+    .legend-swatch.sw-data { background: {{brand.colors.surface1}}; border: 1.4px solid {{brand.colors.accent}}; }
+    .legend-swatch.sw-util { background: {{brand.colors.accent}}; }
+
+    /* ── Phase bands ── */
+    .container {
+      position: absolute;
+      border: 1.6px solid {{brand.colors.accent}};
+      border-radius: 10px;
+    }
+    .container-title {
+      position: absolute;
+      font-family: "{{brand.fonts.heading}}", sans-serif;
+      font-size: 16px; font-weight: 600; color: {{brand.colors.textTitle}}; letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .phase-word {
+      position: absolute;
+      font-size: 14px; font-weight: 500; color: {{brand.colors.textMuted}}; letter-spacing: 0.04em;
+    }
+    /* Divider grey is fixed by the archetype, not a brand token. */
+    .divider {
+      position: absolute; left: 24px; top: 386px; width: 1232px; height: 2px;
+      background: repeating-linear-gradient(to right, #BDB5AC 0 3px, transparent 3px 9px);
+    }
+
+    /* ── Stereotype tags — the verb of each stage ── */
+    .stereo {
+      position: absolute;
+      font-size: 11px; font-style: italic; color: {{brand.colors.textBody}}; letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    /* ── Utility box: solid accent = "the framework does this for you" ── */
+    .util {
+      position: absolute;
+      background: {{brand.colors.accent}}; border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 600; color: {{brand.colors.surface1}}; letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    /* ── Data box: outlined = "data at rest between steps" ── */
+    .data {
+      position: absolute;
+      background: {{brand.colors.surface1}}; border: 1.4px solid {{brand.colors.accent}}; border-radius: 6px;
+      display: flex; flex-direction: column; align-items: center;
+      font-size: 11px; color: {{brand.colors.textTitle}};
+    }
+    .data-label { font-size: 11px; color: {{brand.colors.textTitle}}; letter-spacing: 0.02em; white-space: nowrap; }
+
+    /* ── Document glyph — folded-corner page. Stroke colour is baked into the data URI;
+           if textTitle is not near-black, re-encode %2314121A to match. ── */
+    .doc {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 32'%3E%3Cpath d='M3 2H23v21l-6 7H3z' fill='%23ffffff' stroke='%2314121A' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M23 23h-6v7' fill='none' stroke='%2314121A' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M7 9h12M7 13h12M7 17h8' stroke='%2314121A' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-size: contain; background-position: center;
+      flex-shrink: 0;
+    }
+
+    /* ── Datastore cylinder ── */
+    .cylinder { position: absolute; left: 436px; top: 336px; width: 128px; height: 178px; }
+    .cylinder-label {
+      position: absolute; left: 0; top: 96px; width: 128px;
+      text-align: center; color: {{brand.colors.surface1}}; font-size: 13px; font-weight: 600; line-height: 1.35;
+    }
+
+    /* ── External source cloud — lives in the left gutter ── */
+    .cloud { position: absolute; left: 14px; top: 206px; width: 92px; height: 60px; }
+    .cloud-label {
+      position: absolute; left: 0; top: 17px; width: 92px;
+      text-align: center; color: {{brand.colors.textTitle}}; font-size: 11px; line-height: 1.35;
+    }
+
+    /* ── Prompt composite — use twice at different sizes to show it growing ── */
+    .prompt {
+      position: absolute; background: {{brand.colors.accent}}; border-radius: 6px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .prompt-head {
+      font-size: 12px; font-weight: 600; color: {{brand.colors.surface1}}; letter-spacing: 0.02em;
+      padding: 6px 0 5px;
+    }
+    .prompt-inner {
+      background: {{brand.colors.surface1}}; border-radius: 4px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .query-chip {
+      background: {{brand.colors.surface1}}; border: 1.4px solid {{brand.colors.accent}}; border-radius: 3px;
+      font-size: 11px; color: {{brand.colors.textTitle}}; letter-spacing: 0.02em;
+      display: flex; align-items: center; justify-content: center;
+      white-space: nowrap;
+    }
+    .prompt-note {
+      font-size: 9.5px; font-style: italic; color: {{brand.colors.textBody}}; line-height: 1.5;
+      text-align: left; width: 100%;
+    }
+
+    /* ── Join node ── */
+    .plus {
+      position: absolute; width: 32px; height: 32px; border-radius: 50%;
+      background: {{brand.colors.accent}}; color: {{brand.colors.surface1}};
+      display: flex; align-items: center; justify-content: center;
+      font-size: 21px; font-weight: 700; line-height: 1; padding-bottom: 2px;
+    }
+
+    /* ── Terminal box — enters or leaves the system ── */
+    .term {
+      position: absolute;
+      background: {{brand.colors.surface1}}; border: 1.4px solid {{brand.colors.accent}}; border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; color: {{brand.colors.textTitle}}; letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    /* ── Bucket array / slot table — for data-structure topics (hash tables, shards,
+           partitions, ring buffers, cache lines). Not used by the demo content below;
+           markup pattern + fill/probe recipes are in blueprint-walkthrough.md.
+           Place it straddling the divider so one array serves both phases. ── */
+    .slots { position: absolute; display: flex; flex-direction: column; gap: 2px; }
+    .slot {
+      display: flex; align-items: center; height: 24px;
+      background: {{brand.colors.surface1}}; border: 1.4px solid {{brand.colors.accent}}; border-radius: 3px;
+      font-size: 10px; color: {{brand.colors.textTitle}};
+    }
+    .slot-idx {
+      width: 28px; flex-shrink: 0; text-align: center;
+      color: {{brand.colors.textMuted}}; font-size: 10px;
+      border-right: 1.4px solid {{brand.colors.border}};  /* hairline — a gutter, not a boundary */
+    }
+    /* Values start hidden; GSAP reveals only the slots the story touches. */
+    .slot-val { flex: 1; text-align: center; letter-spacing: 0.02em; opacity: 0; }
+    .slots-title {
+      position: absolute;
+      font-size: 11px; color: {{brand.colors.textMuted}}; letter-spacing: 0.04em; white-space: nowrap;
+    }
+
+    /* ── Connectors: hidden until draw() reveals them ── */
+    .conn { opacity: 0; }
+  </style>
+</head>
+<body>
+
+<div id="composition"
+     data-composition-id="{{topic.compositionId}}"
+     data-width="1280"
+     data-height="720"
+     data-start="0">
+
+  <!-- Track 0 -->
+  <div class="section-label clip" id="hero-label" data-start="0" data-duration="{{topic.duration}}" data-track-index="0">
+    <span class="tick"></span>{{topic.label}}
+  </div>
+
+  <!-- Track 1 -->
+  <h1 class="clip" id="hero-title" data-start="0.22" data-duration="16.28" data-track-index="1">
+    {{topic.headline}}
+  </h1>
+
+  <!-- Track 2 -->
+  <div class="sig clip" id="hero-signature" data-start="0" data-duration="{{topic.duration}}" data-track-index="2">
+    <b>&lt;/&gt;</b>&nbsp;{{brand.handle}}
+  </div>
+
+  <!-- Track 3 — legend -->
+  <div class="legend clip" id="legend" data-start="0.38" data-duration="16.12" data-track-index="3">
+    <div class="legend-row">
+      <svg width="22" height="13" viewBox="0 0 22 13">
+        <path d="M0 6.5H17" stroke="#2A2630" stroke-width="1.5"/>
+        <path d="M22 6.5l-6-3.4v6.8z" fill="#2A2630"/>
+      </svg>
+      Data flow
+    </div>
+    <div class="legend-row"><span class="legend-swatch sw-data"></span>Data</div>
+    <div class="legend-row"><span class="legend-swatch sw-util"></span>{{topic.utilityName}}</div>
+  </div>
+
+  <!-- ══════ PHASE A ══════ -->
+
+  <!-- Track 4 -->
+  <div class="container clip" id="a-box" style="left:104px; top:100px; width:1026px; height:248px;"
+       data-start="0.75" data-duration="15.75" data-track-index="4"></div>
+  <!-- Track 5 — upper band: title sits at the TOP of the band -->
+  <div class="container-title clip" id="a-title" style="left:124px; top:112px;"
+       data-start="0.9" data-duration="15.6" data-track-index="5">{{topic.phaseAName}}</div>
+  <!-- Track 6 -->
+  <div class="phase-word clip" id="word-a" style="left:26px; top:352px;"
+       data-start="0.9" data-duration="15.6" data-track-index="6">{{topic.phaseAWord}}</div>
+
+  <!-- Track 7 — entry point, left gutter -->
+  <div class="cloud clip" id="cloud" data-start="1.35" data-duration="15.15" data-track-index="7">
+    <svg width="92" height="60" viewBox="0 0 100 62">
+      <path d="M28 55C13 55 4 46 4 35c0-10 8-18 19-18 3-10 12-16 23-16 12 0 22 8 24 19 2-1 5-2 8-2 11 0 20 8 20 18 0 11-9 19-21 19z"
+            fill="{{brand.colors.surface1}}" stroke="{{brand.colors.accent}}" stroke-width="1.6" stroke-linejoin="round"/>
+    </svg>
+    <div class="cloud-label">Data<br>Source</div>
+  </div>
+
+  <!-- Stage pattern, repeated per step: stereo → util → data -->
+  <!-- Track 8 -->
+  <div class="stereo clip" id="st-read" style="left:172px; top:184px;"
+       data-start="1.8" data-duration="14.7" data-track-index="8">&lt;&lt;Read&gt;&gt;</div>
+  <!-- Track 9 -->
+  <div class="util clip" id="box-reader" style="left:140px; top:208px; width:128px; height:56px;"
+       data-start="1.88" data-duration="14.62" data-track-index="9">Reader</div>
+
+  <!-- Track 10 — glyph count carries the meaning: 3 in … -->
+  <div class="data clip" id="box-documents" style="left:292px; top:160px; width:84px; height:150px; padding:9px 0;"
+       data-start="2.4" data-duration="14.1" data-track-index="10">
+    <div class="data-label">documents</div>
+    <div style="display:flex; flex-direction:column; gap:7px; margin-top:8px;">
+      <div class="doc d1" style="width:26px; height:32px;"></div>
+      <div class="doc d1" style="width:26px; height:32px;"></div>
+      <div class="doc d1" style="width:26px; height:32px;"></div>
+    </div>
+  </div>
+
+  <!-- Track 11 -->
+  <div class="stereo clip" id="st-split" style="left:424px; top:184px;"
+       data-start="3.15" data-duration="13.35" data-track-index="11">&lt;&lt;Split&gt;&gt;</div>
+  <!-- Track 12 -->
+  <div class="util clip" id="box-transformer" style="left:396px; top:208px; width:136px; height:56px;"
+       data-start="3.22" data-duration="13.28" data-track-index="12">Transformer</div>
+
+  <!-- Track 13 — … 9 out. The split is shown, never stated. -->
+  <div class="data clip" id="box-chunks" style="left:560px; top:176px; width:100px; height:120px; padding:9px 0;"
+       data-start="3.75" data-duration="12.75" data-track-index="13">
+    <div class="data-label">chunks</div>
+    <div style="display:flex; flex-wrap:wrap; gap:5px; width:70px; margin-top:8px;">
+      <div class="doc d2" style="width:20px; height:25px;"></div>
+      <div class="doc d2" style="width:20px; height:25px;"></div>
+      <div class="doc d2" style="width:20px; height:25px;"></div>
+      <div class="doc d2" style="width:20px; height:25px;"></div>
+      <div class="doc d2" style="width:20px; height:25px;"></div>
+      <div class="doc d2" style="width:20px; height:25px;"></div>
+      <div class="doc d2" style="width:20px; height:25px;"></div>
+      <div class="doc d2" style="width:20px; height:25px;"></div>
+      <div class="doc d2" style="width:20px; height:25px;"></div>
+    </div>
+  </div>
+
+  <!-- Track 14 -->
+  <div class="stereo clip" id="st-write" style="left:718px; top:184px;"
+       data-start="4.65" data-duration="11.85" data-track-index="14">&lt;&lt;Write&gt;&gt;</div>
+  <!-- Track 15 -->
+  <div class="util clip" id="box-writer" style="left:688px; top:208px; width:128px; height:56px;"
+       data-start="4.72" data-duration="11.78" data-track-index="15">Writer</div>
+
+  <!-- Track 16 — declared BEFORE the cylinder so the cylinder paints over it -->
+  <div class="divider clip" id="divider" data-start="6.6" data-duration="9.9" data-track-index="16"></div>
+
+  <!-- ══════ PHASE B ══════ -->
+
+  <!-- Track 17 -->
+  <div class="container clip" id="b-box" style="left:104px; top:404px; width:1026px; height:268px;"
+       data-start="6.75" data-duration="9.75" data-track-index="17"></div>
+  <!-- Track 18 — lower band: title sits at the BOTTOM of the band -->
+  <div class="container-title clip" id="b-title" style="left:124px; top:646px;"
+       data-start="6.9" data-duration="9.6" data-track-index="18">{{topic.phaseBName}}</div>
+  <!-- Track 19 -->
+  <div class="phase-word clip" id="word-b" style="left:26px; top:392px;"
+       data-start="6.75" data-duration="9.75" data-track-index="19">{{topic.phaseBWord}}</div>
+
+  <!-- Track 20 — the datastore both phases share, straddling the divider -->
+  <div class="cylinder clip" id="cylinder" data-start="5.55" data-duration="10.95" data-track-index="20">
+    <svg width="128" height="178" viewBox="0 0 128 178">
+      <path d="M1 15v148a63 15 0 0 0 126 0V15z" fill="{{brand.colors.accent}}"/>
+      <ellipse cx="64" cy="15" rx="63" ry="14" fill="{{brand.colors.accent}}"
+               stroke="{{brand.colors.surface1}}" stroke-width="1.5" stroke-opacity="0.5"/>
+    </svg>
+    <div class="cylinder-label">Vector<br>Store</div>
+  </div>
+
+  <!-- Track 21 -->
+  <div class="term clip" id="chat-request" style="left:14px; top:520px; width:92px; height:36px;"
+       data-start="7.5" data-duration="9" data-track-index="21">Chat Request</div>
+
+  <!-- Track 22 — small prompt … -->
+  <div class="prompt clip" id="prompt-small" style="left:140px; top:508px; width:128px; height:66px;"
+       data-start="7.73" data-duration="8.77" data-track-index="22">
+    <div class="prompt-head">Prompt</div>
+    <div class="query-chip" style="width:108px; height:26px;">User Query</div>
+  </div>
+
+  <!-- Track 23 -->
+  <div class="stereo clip" id="st-retrieve" style="left:216px; top:462px;"
+       data-start="8.4" data-duration="8.1" data-track-index="23">&lt;&lt;Retrieve&gt;&gt;</div>
+
+  <!-- Track 24 -->
+  <div class="data clip" id="box-querychunks" style="left:620px; top:440px; width:112px; height:68px; padding:8px 0;"
+       data-start="9.23" data-duration="7.27" data-track-index="24">
+    <div style="display:flex; gap:6px;">
+      <div class="doc d3" style="width:22px; height:27px;"></div>
+      <div class="doc d3" style="width:22px; height:27px;"></div>
+      <div class="doc d3" style="width:22px; height:27px;"></div>
+    </div>
+    <div class="data-label" style="margin-top:6px;">query chunks</div>
+  </div>
+
+  <!-- Track 25 -->
+  <div class="term clip" id="box-userquery" style="left:620px; top:592px; width:112px; height:32px;"
+       data-start="10.05" data-duration="6.45" data-track-index="25">User Query</div>
+
+  <!-- Track 26 -->
+  <div class="stereo clip" id="st-augment" style="left:548px; top:545px;"
+       data-start="10.5" data-duration="6" data-track-index="26">&lt;&lt;Augment&gt;&gt;</div>
+  <!-- Track 27 -->
+  <div class="plus clip" id="plus" style="left:660px; top:536px;"
+       data-start="10.57" data-duration="5.93" data-track-index="27">+</div>
+
+  <!-- Track 28 — … same prompt, now 214×208. The size change is the argument. -->
+  <div class="prompt clip" id="prompt-big" style="left:772px; top:428px; width:214px; height:208px;"
+       data-start="11.25" data-duration="5.25" data-track-index="28">
+    <div class="prompt-head">Prompt</div>
+    <div class="prompt-inner" style="width:198px; height:168px; padding:8px 8px 10px;">
+      <div class="query-chip" style="width:182px; height:26px;">User Query</div>
+      <div class="prompt-note" style="margin-top:8px;">Context information is below:</div>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <div class="doc d4" style="width:22px; height:27px;"></div>
+        <div class="doc d4" style="width:22px; height:27px;"></div>
+        <div class="doc d4" style="width:22px; height:27px;"></div>
+      </div>
+      <div class="prompt-note" style="margin-top:8px;">
+        Answer only from the context.<br>
+        If it is not there, say so.
+      </div>
+    </div>
+  </div>
+
+  <!-- Track 29 -->
+  <div class="stereo clip" id="st-generate" style="left:1006px; top:494px;"
+       data-start="12.45" data-duration="4.05" data-track-index="29">&lt;&lt;Generate&gt;&gt;</div>
+  <!-- Track 30 -->
+  <div class="util clip" id="box-chatmodel" style="left:1010px; top:516px; width:106px; height:56px;"
+       data-start="12.52" data-duration="3.98" data-track-index="30">Chat Model</div>
+
+  <!-- Track 31 — outside the container: it leaves the system -->
+  <div class="term clip" id="final-result" style="left:1148px; top:522px; width:104px; height:44px;"
+       data-start="13.35" data-duration="3.15" data-track-index="31">Chat Response</div>
+
+  <!-- ══ CONNECTOR LAYER — not a clip; paths reveal themselves via draw() ══ -->
+  <svg style="position:absolute;top:0;left:0;width:1280px;height:720px;pointer-events:none;overflow:visible">
+    <defs>
+      <marker id="tip" markerWidth="7" markerHeight="6" refX="6.5" refY="3" orient="auto">
+        <polygon points="0 0,7 3,0 6" fill="#2A2630"/>
+      </marker>
+    </defs>
+
+    <!-- Orthogonal routes only — H/V segments, no beziers. -->
+    <path class="conn" id="a1" d="M 106,236 H 132"/>
+    <path class="conn" id="a2" d="M 268,236 H 288"/>
+    <path class="conn" id="a3" d="M 376,236 H 392"/>
+    <path class="conn" id="a4" d="M 532,236 H 556"/>
+    <path class="conn" id="a5" d="M 660,236 H 684"/>
+    <path class="conn" id="a6" d="M 816,236 H 870 V 326 H 500 V 330"/>
+
+    <path class="conn" id="b1" d="M 106,538 H 136"/>
+    <path class="conn" id="b2" d="M 204,508 V 452 H 430"/>
+    <path class="conn" id="b3" d="M 564,424 H 676 V 436"/>
+    <path class="conn" id="b6" d="M 204,574 V 634 H 676 V 626"/>
+    <path class="conn" id="b4" d="M 676,508 V 532"/>
+    <path class="conn" id="b5" d="M 676,592 V 572"/>
+    <path class="conn" id="b7" d="M 692,552 H 768"/>
+    <path class="conn" id="b8" d="M 986,544 H 1006"/>
+    <path class="conn" id="b9" d="M 1116,544 H 1144"/>
+  </svg>
+
+</div><!-- /composition -->
+
+<script>
+  const tl = gsap.timeline({ paused: true });
+  window.__timelines = window.__timelines || {};
+  window.__timelines["{{topic.compositionId}}"] = tl;   // must match data-composition-id
+
+  const EASE = "power2.out";
+
+  /* Each connector is dash-hidden from its OWN measured length, so orthogonal
+     routes draw in the direction they are written. A shared constant leaves long
+     routes half-drawn and short ones snapping. */
+  document.querySelectorAll("path.conn").forEach(p => {
+    const len = p.getTotalLength();
+    p.setAttribute("stroke", "#2A2630");
+    p.setAttribute("stroke-width", "1.6");
+    p.setAttribute("fill", "none");
+    p.setAttribute("marker-end", "none");
+    p.style.strokeDasharray  = len;
+    p.style.strokeDashoffset = len;
+  });
+
+  /* Markers ignore stroke-dasharray, so an arrowhead set up front would sit at the
+     destination while its line is still drawing. Attach it only as the line lands.
+     immediateRender:false or GSAP evaluates the set at build time. */
+  const draw = (id, at, dur) => {
+    tl.set(id, { opacity: 1 }, at);
+    tl.to(id, { strokeDashoffset: 0, duration: dur, ease: "power2.inOut" }, at);
+    tl.set(id, { attr: { "marker-end": "url(#tip)" }, immediateRender: false }, at + dur * 0.86);
+  };
+
+  const pop = (id, at, dur) => {
+    tl.from(id, { opacity: 0, y: 12, scale: 0.94, transformOrigin: "center center",
+                  duration: dur, ease: EASE }, at);
+  };
+
+  /* Beat positions are paced to the narration; motion durations stay snappy.
+     ~0.75–0.9s per stage, longer pause at a phase boundary. */
+
+  /* ── Header ── */
+  tl.from(".section-label", { opacity: 0, x: -14, duration: 0.4, ease: EASE }, 0);
+  tl.from("h1",             { opacity: 0, y: 16,  duration: 0.5, ease: EASE }, 0.22);
+  tl.from(".sig",           { opacity: 0,         duration: 0.3, ease: EASE }, 0.15);
+  tl.from("#legend",        { opacity: 0, y: -10, duration: 0.4, ease: EASE }, 0.38);
+  tl.from(".legend-row",    { opacity: 0, x: -8, duration: 0.25, stagger: 0.08, ease: EASE }, 0.6);
+
+  /* ── Phase A ── */
+  tl.from("#a-box",    { opacity: 0, scaleY: 0.9, transformOrigin: "center top",
+                         duration: 0.5, ease: EASE }, 0.75);
+  tl.from("#a-title",  { opacity: 0, x: -10, duration: 0.35, ease: EASE }, 0.9);
+  tl.from("#word-a",   { opacity: 0, x: -10, duration: 0.35, ease: EASE }, 0.9);
+
+  pop("#cloud", 1.35, 0.4);
+  draw("#a1", 1.58, 0.25);
+
+  tl.from("#st-read", { opacity: 0, y: 8, duration: 0.3, ease: EASE }, 1.8);
+  pop("#box-reader", 1.88, 0.4);
+  draw("#a2", 2.25, 0.2);
+
+  pop("#box-documents", 2.4, 0.4);
+  tl.from(".d1", { opacity: 0, scale: 0.6, duration: 0.25, stagger: 0.1, ease: EASE }, 2.7);
+  draw("#a3", 3.0, 0.2);
+
+  tl.from("#st-split", { opacity: 0, y: 8, duration: 0.3, ease: EASE }, 3.15);
+  pop("#box-transformer", 3.23, 0.4);
+  draw("#a4", 3.6, 0.2);
+
+  pop("#box-chunks", 3.75, 0.4);
+  tl.from(".d2", { opacity: 0, scale: 0.5, duration: 0.22, stagger: 0.05, ease: EASE }, 4.05);
+  draw("#a5", 4.5, 0.2);
+
+  tl.from("#st-write", { opacity: 0, y: 8, duration: 0.3, ease: EASE }, 4.65);
+  pop("#box-writer", 4.73, 0.4);
+  draw("#a6", 5.1, 0.9);
+
+  tl.from("#cylinder", { opacity: 0, scaleY: 0.75, transformOrigin: "center top",
+                         duration: 0.5, ease: EASE }, 5.55);
+
+  /* ── Phase boundary: the divider gets a beat of its own ── */
+  tl.from("#divider",  { opacity: 0, scaleX: 0, transformOrigin: "left center",
+                         duration: 0.6, ease: "power2.inOut" }, 6.6);
+  tl.from("#b-box",    { opacity: 0, scaleY: 0.9, transformOrigin: "center bottom",
+                         duration: 0.5, ease: EASE }, 6.75);
+  tl.from("#word-b",   { opacity: 0, x: -10, duration: 0.35, ease: EASE }, 6.75);
+  tl.from("#b-title",  { opacity: 0, x: -10, duration: 0.35, ease: EASE }, 6.9);
+
+  /* ── Phase B ── */
+  pop("#chat-request", 7.5, 0.4);
+  draw("#b1", 7.65, 0.2);
+  pop("#prompt-small", 7.73, 0.4);
+
+  tl.from("#st-retrieve", { opacity: 0, y: 8, duration: 0.3, ease: EASE }, 8.4);
+  draw("#b2", 8.48, 0.55);
+
+  draw("#b3", 9.23, 0.4);
+  pop("#box-querychunks", 9.45, 0.4);
+  tl.from(".d3", { opacity: 0, scale: 0.6, duration: 0.22, stagger: 0.08, ease: EASE }, 9.68);
+
+  draw("#b6", 9.9, 0.7);
+  pop("#box-userquery", 10.05, 0.35);
+
+  tl.from("#st-augment", { opacity: 0, x: -8, duration: 0.3, ease: EASE }, 10.5);
+  tl.from("#plus", { opacity: 0, scale: 0.3, transformOrigin: "center center",
+                     duration: 0.4, ease: EASE }, 10.58);
+  draw("#b4", 10.8, 0.2);
+  draw("#b5", 10.95, 0.2);
+
+  draw("#b7", 11.25, 0.3);
+  pop("#prompt-big", 11.33, 0.5);
+  tl.from("#prompt-big .prompt-inner > *", { opacity: 0, y: 8,
+                     duration: 0.28, stagger: 0.09, ease: EASE }, 11.78);
+  tl.from(".d4", { opacity: 0, scale: 0.6, duration: 0.22, stagger: 0.07, ease: EASE }, 12.15);
+
+  draw("#b8", 12.45, 0.2);
+  tl.from("#st-generate", { opacity: 0, y: 8, duration: 0.3, ease: EASE }, 12.45);
+  pop("#box-chatmodel", 12.53, 0.4);
+
+  /* ── Land the result, then ring it. No loop — this ends held. ── */
+  draw("#b9", 13.28, 0.25);
+  pop("#final-result", 13.35, 0.4);
+  tl.to("#final-result", { borderColor: "{{brand.colors.accent}}",
+                           boxShadow: "0 0 0 1.5px {{brand.colors.accent}}, 0 6px 22px rgba(240,25,106,0.22)",
+                           duration: 0.4, ease: EASE }, 13.8);
+  tl.to("#final-result", { boxShadow: "0 0 0 1.5px {{brand.colors.accent}}, 0 4px 14px rgba(240,25,106,0.14)",
+                           duration: 0.5, ease: "power2.inOut" }, 14.7);
+  /* Pin the final frame — without this the renderer can stop on an interpolated shadow. */
+  tl.set("#final-result", { boxShadow: "0 0 0 1.5px {{brand.colors.accent}}, 0 4px 14px rgba(240,25,106,0.14)" }, {{topic.duration}});
+</script>
+</body>
+</html>

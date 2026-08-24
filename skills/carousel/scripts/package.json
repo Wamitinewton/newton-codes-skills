@@ -1,0 +1,10 @@
+{
+  "name": "carousel-renderer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Playwright renderer for the newton_codes carousel skill",
+  "dependencies": {
+    "playwright": "*"
+  }
+}

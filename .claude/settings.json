@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__plugin_playwright_playwright__browser_take_screenshot",
+      "Bash(jar tf *)",
+      "Bash(curl -s http://localhost:*)",
+      "Bash(javap *)",
+      "mcp__jobcrawler__searchJobs",
+      "Bash(ffprobe *)",
+      "Bash(wget -qO- http://localhost:*)",
+      "Bash(edge-tts --list-voices)",
+      "mcp__claude_ai_Google_Calendar__list_events"
+    ]
+  }
+}

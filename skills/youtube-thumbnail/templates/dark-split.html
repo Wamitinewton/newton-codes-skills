@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<!--
+  YOUTUBE THUMBNAIL — Dark Split Template
+  ════════════════════════════════════════
+  1280×720px. Left panel: text content. Right panel: photo.
+
+  Claude: substitute every {{...}} from brand.json + the thumbnail request.
+
+  ── Required substitutions ──────────────────────────────────────
+  {{brand.colors.bg}}          page background (left panel)
+  {{brand.colors.accent}}      primary accent color
+  {{brand.colors.accentLight}} lighter accent (hover/secondary)
+  {{brand.colors.surface1}}    subtle surface tint for left panel
+  {{brand.colors.border}}      hairline dividers
+  {{brand.colors.textTitle}}   main text color
+  {{brand.colors.textBody}}    secondary text
+  {{brand.colors.textMuted}}   labels, metadata
+  {{brand.fonts._googleFontsUrl}}  full Google Fonts URL
+
+  {{thumb.photo}}              absolute path to photo file → file:///abs/path
+  {{thumb.author}}             e.g. "NEWTON WAMITI"
+  {{thumb.series}}             e.g. "SPRING AI SERIES" (omit block if none)
+  {{thumb.episode}}            e.g. "06" (omit badge if none)
+  {{thumb.season}}             e.g. "01" (for "S01 / E06")
+  {{thumb.category}}           e.g. "TUTORIAL", "EXPLAINED", "SERIES"
+  {{thumb.topics}}             dot-separated string, e.g. "PROMPTS · ADVISORS · MEMORY"
+
+  ── Title lines ─────────────────────────────────────────────────
+  Each title line is a <div class="tl"> with a data-color attribute:
+    white   → #FFFFFF  (default)
+    accent  → brand.colors.accent
+    accent2 → a tech color (e.g. Spring #6DB33F, Kafka #231F20, etc.)
+    muted   → brand.colors.textMuted
+
+  Example:
+    <div class="tl" data-color="white">PROMPT</div>
+    <div class="tl" data-color="white">TEMPLATES,</div>
+    <div class="tl" data-color="accent2">ADVISORS</div>
+    <div class="tl" data-color="accent">& MEMORY</div>
+
+  For accent numbers (e.g. "5 Tips", "100%"):
+    <div class="tl num" data-color="accent">5 TIPS</div>
+
+  ── Photo path ──────────────────────────────────────────────────
+  Use absolute file:// URL: file:///home/user/photos/headshot.jpg
+  Object-position: adjust "center top" → "center center" for full-body shots
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="{{brand.fonts._googleFontsUrl}}" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 1280px; height: 720px;
+    overflow: hidden;
+    background: {{brand.colors.bg}};
+    font-family: "Inter", system-ui, sans-serif;
+  }
+
+  /* ── Layout ── */
+  .wrap { display: flex; width: 1280px; height: 720px; }
+
+  .left {
+    width: 720px; height: 720px;
+    background: {{brand.colors.bg}};
+    padding: 44px 52px 40px;
+    display: flex; flex-direction: column;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  /* 25px right padding keeps the face from pressing the edge */
+  .right {
+    flex: 1; height: 720px;
+    overflow: hidden; position: relative;
+    padding-right: 25px;
+    background: {{brand.colors.bg}};
+  }
+  .right img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: center top; /* change to "center center" for full-body */
+    display: block;
+  }
+
+  /* ── Corner crosshairs (design detail from Ep06) ── */
+  .xh {
+    position: absolute; width: 18px; height: 18px;
+    pointer-events: none;
+  }
+  .xh::before, .xh::after { content: ""; position: absolute; background: {{brand.colors.border}}; }
+  .xh::before { width: 1px; height: 100%; left: 50%; }
+  .xh::after  { height: 1px; width: 100%; top: 50%; }
+  .xh.tl { top: 14px; left: 14px; }
+  .xh.bl { bottom: 14px; left: 14px; }
+
+  /* ── Series + episode badge row ── */
+  .series-row {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 6px;
+  }
+
+  .ep-badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    border: 1.5px solid {{brand.colors.accent}};
+    border-radius: 100px;
+    padding: 3px 13px;
+    font-size: 12px; font-weight: 700;
+    color: {{brand.colors.accent}};
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .ep-dot {
+    width: 4px; height: 4px;
+    background: {{brand.colors.accent}};
+    border-radius: 50%; display: inline-block;
+  }
+
+  .series-name {
+    font-size: 12px; font-weight: 700;
+    color: {{brand.colors.textBody}};
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* ── Topics row ── */
+  .topics {
+    font-size: 11px; font-weight: 600;
+    color: {{brand.colors.textMuted}};
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  /* ── Divider ── */
+  hr {
+    border: none;
+    border-top: 1px solid {{brand.colors.border}};
+    margin-bottom: 20px;
+  }
+
+  /* ── Title block ── */
+  .title-block {
+    flex: 1;
+    display: flex; flex-direction: column; justify-content: center;
+    gap: 6px;
+  }
+
+  /* Default title line: Bebas Neue, tight leading */
+  .tl {
+    font-family: "Bebas Neue", sans-serif;
+    font-size: 124px;
+    line-height: 0.88;
+    letter-spacing: 0.02em;
+    color: {{brand.colors.textTitle}};
+  }
+
+  /* Accent number line: Archivo Black, slightly larger */
+  .tl.num {
+    font-family: "Archivo Black", sans-serif;
+    font-size: 148px;
+    line-height: 0.82;
+  }
+
+  /* Color modifiers — applied via data-color attribute in JS below */
+  .tl[data-color="accent"]  { color: {{brand.colors.accent}}; }
+  .tl[data-color="accent2"] { color: currentColor; } /* set by JS from thumb.accentColor2 */
+  .tl[data-color="muted"]   { color: {{brand.colors.textMuted}}; }
+  .tl[data-color="white"]   { color: #FFFFFF; }
+
+  /* ── Bottom row: author + episode info ── */
+  .bottom {
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid {{brand.colors.border}};
+    padding-top: 14px;
+    margin-top: 16px;
+  }
+
+  .author {
+    font-size: 13px; font-weight: 700;
+    color: {{brand.colors.textBody}};
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .author-arrow { color: {{brand.colors.accent}}; font-size: 11px; }
+
+  .ep-info {
+    font-size: 11px; font-weight: 600;
+    color: {{brand.colors.textMuted}};
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ── LEFT PANEL ── -->
+  <div class="left">
+    <div class="xh tl"></div>
+    <div class="xh bl"></div>
+
+    <!-- Tech logo (remove entirely if no logo found) -->
+    <!-- <div class="logo-row" style="display:flex;justify-content:flex-end;margin-bottom:8px">
+      <img src="file:///absolute/path/to/logo.png" alt="Tech" style="height:48px;width:auto;opacity:0.9">
+    </div> -->
+
+    <!-- Series + episode (remove this block if no series) -->
+    <div class="series-row">
+      <div class="ep-badge">EP <span class="ep-dot"></span> {{thumb.episode}}</div>
+      <div class="series-name">{{thumb.series}}</div>
+    </div>
+
+    <!-- Topics (remove if none) -->
+    <div class="topics">{{thumb.topics}}</div>
+
+    <hr>
+
+    <!-- ── TITLE LINES — edit text and data-color per request ── -->
+    <div class="title-block">
+      <div class="tl" data-color="white">LINE ONE</div>
+      <div class="tl" data-color="white">LINE TWO,</div>
+      <div class="tl" data-color="accent2">LINE THREE</div>
+      <div class="tl" data-color="accent">LINE FOUR</div>
+    </div>
+    <!-- ── END TITLE ── -->
+
+    <!-- Bottom -->
+    <div class="bottom">
+      <div class="author">
+        <span class="author-arrow">▸</span>{{thumb.author}}
+      </div>
+      <div class="ep-info">S{{thumb.season}} / E{{thumb.episode}} — {{thumb.category}}</div>
+    </div>
+  </div>
+
+  <!-- ── RIGHT PANEL: photo ── -->
+  <div class="right">
+    <img src="{{thumb.photo}}" alt="">
+  </div>
+
+</div>
+
+<script>
+  /* Apply accent2 color if provided via data attribute on body */
+  const accent2 = document.body.dataset.accent2;
+  if (accent2) {
+    document.querySelectorAll('.tl[data-color="accent2"]').forEach(el => {
+      el.style.color = accent2;
+    });
+  }
+</script>
+</body>
+</html>

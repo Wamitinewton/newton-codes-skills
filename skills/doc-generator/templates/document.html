@@ -1,0 +1,318 @@
+<!--
+  document.html — base template for the doc-generator skill.
+  Light, print-friendly theme with newton_codes brand accents.
+  Claude copies this per document and replaces the content between the
+  BEGIN CONTENT / END CONTENT markers. Keep the <head> and CSS intact.
+
+  Placeholders to replace:
+    {{DOC_EYEBROW}}   — small uppercase kicker above the title (e.g. "Interview Prep", "Study Guide", "Reference")
+    {{DOC_TITLE}}     — page/tab title + cover headline
+    {{DOC_SUBTITLE}}  — one-line subtitle for the cover
+    {{DOC_META}}      — small line under the title (e.g. "Java · Spring Boot · Mid-level")
+    {{DATE}}          — e.g. "July 2026"
+    {{FOOTER_BRAND}}  — footer signature name (brand preset; see bottom of file)
+    {{FOOTER_HANDLE}} — footer handle/URL (brand preset; see bottom of file)
+
+  Component blocks you can copy inside CONTENT are listed at the bottom
+  of this file in an HTML comment. Delete any you don't use.
+-->
+<meta charset="utf-8" />
+<title>{{DOC_TITLE}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+  rel="stylesheet"
+/>
+<style>
+  :root {
+    --accent:      #2563eb;
+    --accent-soft: #dbeafe;
+    --ink:         #1a1a2e;
+    --body:        #33384a;
+    --muted:       #6b7a99;
+    --line:        #e6e8ef;
+    --surface:     #f7f8fb;
+    --paper:       #ffffff;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --sans: "Bricolage Grotesque", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+
+  @page {
+    size: A4;
+    margin: 18mm 16mm 16mm 16mm;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: var(--sans);
+    color: var(--body);
+    background: var(--paper);
+    font-size: 10.5pt;
+    line-height: 1.55;
+    margin: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* ── Cover ─────────────────────────────────────────── */
+  .cover {
+    border-left: 4px solid var(--accent);
+    padding: 4px 0 22px 20px;
+    margin-bottom: 28px;
+    page-break-after: avoid;
+  }
+  .cover .eyebrow {
+    font-family: var(--mono);
+    font-size: 8.5pt;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+    margin: 0 0 10px;
+  }
+  .cover h1 {
+    font-size: 30pt;
+    line-height: 1.08;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 10px;
+    letter-spacing: -0.01em;
+  }
+  .cover .subtitle {
+    font-size: 13pt;
+    color: var(--muted);
+    font-weight: 500;
+    margin: 0 0 16px;
+  }
+  .cover .meta {
+    font-family: var(--mono);
+    font-size: 8.5pt;
+    color: var(--muted);
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .cover .meta span { white-space: nowrap; }
+
+  /* ── Headings ──────────────────────────────────────── */
+  h2 {
+    font-size: 16pt;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 30px 0 4px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--line);
+    page-break-after: avoid;
+  }
+  h2 .num {
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 11pt;
+    margin-right: 8px;
+  }
+  h3 {
+    font-size: 12pt;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 20px 0 4px;
+    page-break-after: avoid;
+  }
+  p { margin: 8px 0; }
+  strong { color: var(--ink); font-weight: 600; }
+  a { color: var(--accent); text-decoration: none; }
+
+  /* ── Lists ─────────────────────────────────────────── */
+  ul, ol { margin: 8px 0; padding-left: 20px; }
+  li { margin: 5px 0; }
+  ul.checklist { list-style: none; padding-left: 0; }
+  ul.checklist li {
+    position: relative;
+    padding-left: 26px;
+    margin: 7px 0;
+  }
+  ul.checklist li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 15px;
+    height: 15px;
+    border: 1.5px solid var(--accent);
+    border-radius: 4px;
+  }
+
+  /* ── Callout ───────────────────────────────────────── */
+  .callout {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 16px 0;
+    page-break-inside: avoid;
+  }
+  .callout .label {
+    font-family: var(--mono);
+    font-size: 8pt;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: block;
+  }
+  .callout p { margin: 2px 0; }
+
+  /* ── Question block ────────────────────────────────── */
+  .qa { page-break-inside: avoid; margin: 14px 0; }
+  .qa .q {
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 11pt;
+  }
+  .qa .q::before {
+    content: "Q";
+    font-family: var(--mono);
+    color: var(--accent);
+    font-weight: 700;
+    margin-right: 8px;
+  }
+  .qa .a { color: var(--body); margin: 4px 0 0 22px; font-size: 10pt; }
+
+  /* ── Table ─────────────────────────────────────────── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 9.5pt;
+    page-break-inside: avoid;
+  }
+  th {
+    text-align: left;
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    padding: 8px 10px;
+    border-bottom: 2px solid var(--line);
+  }
+  td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  /* add class="split" to any table taller than ~15 rows: without this the base
+     page-break-inside:avoid pushes the whole table to the next page and overflows */
+  table.split { page-break-inside: auto; }
+  table.split tr { page-break-inside: avoid; }
+  table.split thead { display: table-header-group; }
+
+  /* ── Code ──────────────────────────────────────────── */
+  pre {
+    background: #12121f;
+    color: #e6e6e6;
+    font-family: var(--mono);
+    font-size: 8.5pt;
+    line-height: 1.5;
+    padding: 14px 16px;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 14px 0;
+    page-break-inside: avoid;
+  }
+  pre .tok-key { color: #60a5fa; }
+  pre .tok-str { color: #a5d6a7; }
+  pre .tok-com { color: #6b7a99; font-style: italic; }
+  code {
+    font-family: var(--mono);
+    font-size: 9pt;
+    background: var(--surface);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--ink);
+  }
+
+  /* ── Footer signature ──────────────────────────────── */
+  .sign {
+    margin-top: 36px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 8pt;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+  .sign .accent { color: var(--accent); }
+</style>
+
+<!-- ============ BEGIN CONTENT ============ -->
+
+<div class="cover">
+  <p class="eyebrow">{{DOC_EYEBROW}}</p>
+  <h1>{{DOC_TITLE}}</h1>
+  <p class="subtitle">{{DOC_SUBTITLE}}</p>
+  <div class="meta">
+    <span>{{DOC_META}}</span>
+    <span>{{DATE}}</span>
+  </div>
+</div>
+
+<!-- Replace everything below with the document body. -->
+
+<h2><span class="num">01</span>Section title</h2>
+<p>Intro paragraph for the section.</p>
+
+<ul class="checklist">
+  <li>A thing to master, phrased as a concrete capability.</li>
+  <li>Another concrete capability.</li>
+</ul>
+
+<div class="callout">
+  <span class="label">Red flag</span>
+  <p>What interviewers watch for that signals a gap at this level.</p>
+</div>
+
+<div class="qa">
+  <p class="q">A question they'll actually ask.</p>
+  <p class="a">The shape of a strong answer — what to hit, not a script.</p>
+</div>
+
+<div class="sign">
+  <span>Prepared by <span class="accent">{{FOOTER_BRAND}}</span></span>
+  <span>{{FOOTER_HANDLE}}</span>
+</div>
+
+<!-- ============ END CONTENT ============ -->
+
+<!--
+  COMPONENT LIBRARY — copy blocks from here into CONTENT, then delete this comment.
+
+  Section heading:
+    <h2><span class="num">02</span>Title</h2>
+
+  Sub-heading:
+    <h3>Sub-title</h3>
+
+  Checklist (empty checkbox items):
+    <ul class="checklist"><li>...</li></ul>
+
+  Callout (label options: "Red flag", "Pro tip", "Common mistake", "Trend"):
+    <div class="callout"><span class="label">Pro tip</span><p>...</p></div>
+
+  Interview question + answer sketch:
+    <div class="qa"><p class="q">Question?</p><p class="a">Answer shape.</p></div>
+
+  Comparison / topic table (add class="split" when it runs past ~15 rows, so it
+  breaks across pages instead of overflowing):
+    <table class="split">
+      <thead><tr><th>Topic</th><th>What to know</th></tr></thead>
+      <tbody><tr><td>...</td><td>...</td></tr></tbody>
+    </table>
+
+  Code sample (dark, on-brand — keep short):
+    <pre><span class="tok-com">// why, not what</span>
+    <span class="tok-key">var</span> result = service.doThing();</pre>
+
+  Footer brand (fill {{FOOTER_BRAND}} / {{FOOTER_HANDLE}} in the .sign block):
+    FOOTER_BRAND = newton_codes   FOOTER_HANDLE = @newton_codes   accent = #2563eb (blue)
+-->

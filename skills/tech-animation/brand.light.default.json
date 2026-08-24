@@ -1,0 +1,31 @@
+{
+  "_comment": "Light token set for the BLUEPRINT WALKTHROUGH archetype. Copy into the project directory as brand.json — it resolves ahead of ~/.config/tech-animation/brand.json, so the override stays scoped to one topic. Set handle, signature, colors.accent and output.dir from the real brand; the neutrals below are tuned for the archetype and should usually be left alone.",
+  "handle": "@your_handle",
+  "signature": "</> your_handle",
+  "colors": {
+    "bg":          "#F6F4F1",
+    "surface1":    "#FFFFFF",
+    "surface2":    "#ECE7E1",
+    "border":      "#DCD5CC",
+    "accent":      "#3B82F6",
+    "accentLight": "#1D4ED8",
+    "textTitle":   "#14121A",
+    "textBody":    "#3A3540",
+    "textMuted":   "#847C8B"
+  },
+  "_fixedByArchetype": {
+    "_comment": "Not brand tokens. Connectors are structure, not accent — drawing them in the accent colour turns the frame into spaghetti.",
+    "connectorInk": "#2A2630",
+    "dividerGrey":  "#BDB5AC"
+  },
+  "fonts": {
+    "heading":        "Bricolage Grotesque",
+    "headingWeights": "500;600;700",
+    "mono":           "JetBrains Mono",
+    "monoWeights":    "400;500;700",
+    "_googleFontsUrl": "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+  },
+  "output": {
+    "dir": "~/tech-animations"
+  }
+}

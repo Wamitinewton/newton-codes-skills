@@ -1,0 +1,9 @@
+{
+  "name": "youtube-thumbnail-renderer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Headless screenshot renderer for youtube-thumbnail skill",
+  "dependencies": {
+    "playwright": "^1.52.0"
+  }
+}
